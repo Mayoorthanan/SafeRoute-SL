@@ -8,3 +8,12 @@ data/processed/
 ml/models/
 node_modules/
 dist/
+
+# Temporary development files
+tempCodeRunnerFile.py
+
+# Generated model artifacts
+*.joblib
+
+# Local model artifacts
+models/
