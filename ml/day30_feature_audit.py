@@ -106,7 +106,6 @@ print("================")
 print(data[FEATURE_COLUMNS].describe())
 
 
-print("\nDay 30 - Step 2 completed.")
 
 
 # ============================================================
@@ -162,8 +161,6 @@ print(
     .to_string(index=False)
 )
 
-print("\nStep 3 completed.")
-
 
 # ============================================================
 # Step 4: Create a feature availability audit report
@@ -215,7 +212,6 @@ print("====================")
 
 print(audit_report["status"].value_counts())
 
-print("\nStep 4 completed.")
 
 
 # ============================================================
@@ -293,7 +289,6 @@ print(
     len(data) - len(comparison_data)
 )
 
-print("\nStep 5 completed.")
 
 
 # ============================================================
@@ -350,7 +345,6 @@ print(
     final_audit["availability_status"].value_counts()
 )
 
-print("\nStep 6 completed.")
 
 # ============================================================
 # Step 7: Verify daily date continuity
@@ -394,4 +388,3 @@ if len(date_gaps) > 0:
 else:
     print("PASS: All consecutive records are one day apart.")
 
-print("\nStep 7 completed.")
