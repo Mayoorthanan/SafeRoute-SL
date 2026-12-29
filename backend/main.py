@@ -4,7 +4,18 @@ import joblib
 from pathlib import Path
 from pydantic import BaseModel
 from pydantic import BaseModel, Field
+from fastapi import HTTPException
 import pandas as pd
+import logging
+
+# Configure application logging.
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s - %(levelname)s - %(message)s"
+)
+
+# Create a logger for this module.
+logger = logging.getLogger(__name__)
 
 # ============================================================
 # Create the FastAPI application
@@ -23,21 +34,36 @@ app = FastAPI(
 # ============================================================
 
 # Define the location of the saved machine learning model.
-MODEL_PATH = Path("models/temporal_flood_model_dev.joblib")
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+MODEL_PATH = BASE_DIR / "models" / "temporal_flood_model_dev.joblib"
 
 # Load the trained model into memory using joblib.
 # This allows us to use the model for making new predictions.
-model = joblib.load(MODEL_PATH)
+try:
+    # Attempt to load the model
+    model = joblib.load(MODEL_PATH)
+    logger.info("Model loaded successfully.")
+
+except FileNotFoundError:
+    # Handle missing model file
+    logger.exception("Model file not found.")
+    raise
+
+except Exception as error:
+    # Handle other loading errors
+    logger.exception("Unexpected model loading error.")
+    raise
 
 # Verify that the model has been loaded successfully.
-print("Model loaded:", model is not None)
+logger.info("Model loaded: %s", model is not None)
 
 # Display the number of input features expected by the model.
-print("Expected features:", model.n_features_in_)
+logger.info("Expected features: %s", model.n_features_in_)
 
 # Display the exact feature names used during model training.
 # These names help us provide input data in the correct format.
-print("Feature names:", list(model.feature_names_in_))
+logger.info("Feature names: %s", list(model.feature_names_in_))
 
 
 # ============================================================
@@ -106,15 +132,23 @@ def predict_flood(data: FloodPredictionInput):
 
     # Generate the flood prediction using the trained model.
     # The output is converted into an integer (0 or 1).
-    prediction = int(model.predict(input_data)[0])
+    try:
+        prediction = int(model.predict(input_data)[0])
+        # Calculate the probability of a flood.
+        # predict_proba() returns probabilities for both classes.
+        # Index [1] represents the probability of the flood class (1).
+        # Convert the probability into a regular Python float.
+        flood_probability = float(model.predict_proba(input_data)[0][1])
 
-    # Calculate the probability of a flood.
-    # predict_proba() returns probabilities for both classes.
-    # Index [1] represents the probability of the flood class (1).
-    # Convert the probability into a regular Python float.
-    flood_probability = float(
-        model.predict_proba(input_data)[0][1]
-    )
+    except Exception as error:
+        logger.exception("Prediction failed.")
+
+        raise HTTPException(
+            status_code=500,
+            detail="An internal error occurred during prediction."
+        )
+
+    logger.info("Flood prediction completed successfully.")
 
     # Return the prediction result as a JSON response.
     # prediction: 0 means No Flood, 1 means Flood.
