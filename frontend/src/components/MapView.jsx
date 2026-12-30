@@ -86,16 +86,11 @@ function MapView({ startLocation, destinationLocation }) {
   const [routeInfo, setRouteInfo] = useState(null);
   const [routeError, setRouteError] = useState("");
   const [isLoadingRoute, setIsLoadingRoute] = useState(false);
+  const isSameLocation = startLocation === destinationLocation;
 
   useEffect(() => {
     // Prevent route calculation when both locations are the same.
-    if (startLocation === destinationLocation) {
-      setRouteCoordinates([]);
-      setRouteInfo(null);
-      setRouteError("Starting location and destination cannot be the same.");
-      setIsLoadingRoute(false);
-      return;
-    }
+
     async function fetchRoute() {
       setIsLoadingRoute(true);
       setRouteError("");
@@ -137,7 +132,7 @@ function MapView({ startLocation, destinationLocation }) {
     }
 
     fetchRoute();
-  }, [startPosition, destinationPosition]);
+  }, [startPosition, destinationPosition, startLocation, destinationLocation]);
 
   return (
     <div>
@@ -193,12 +188,19 @@ function MapView({ startLocation, destinationLocation }) {
           />
         )}
       </MapContainer>
+      {isSameLocation && (
+        <p className="prediction-error">
+          Starting location and destination cannot be the same.
+        </p>
+      )}
 
-      {isLoadingRoute && <p>Loading route...</p>}
+      {!isSameLocation && isLoadingRoute && <p>Loading route...</p>}
 
-      {routeError && <p className="prediction-error">{routeError}</p>}
+      {!isSameLocation && routeError && (
+        <p className="prediction-error">{routeError}</p>
+      )}
 
-      {routeInfo && (
+      {!isSameLocation && routeInfo && (
         <div className="route-info">
           <h3>Route Information</h3>
           <p>Distance: {routeInfo.distance} km</p>
