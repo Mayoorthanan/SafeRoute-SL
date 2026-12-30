@@ -15,6 +15,8 @@ function App() {
   const [predictionResult, setPredictionResult] = useState(null);
   const [predictionLoading, setPredictionLoading] = useState(false);
   const [predictionError, setPredictionError] = useState("");
+  const [startLocation, setStartLocation] = useState("Colombo");
+  const [destinationLocation, setDestinationLocation] = useState("Kandy");
 
   useEffect(() => {
     fetch("http://127.0.0.1:8000/health")
@@ -91,13 +93,42 @@ function App() {
             <h2>00</h2>
           </div>
         </div>
+        <section className="route-card">
+          <h2>Route Planning</h2>
+          <p>Select your starting point and destination.</p>
+
+          <div className="route-form">
+            <label>
+              Starting Location
+              <select
+                value={startLocation}
+                onChange={(event) => setStartLocation(event.target.value)}
+              >
+                <option value="Colombo">Colombo</option>
+                <option value="Kandy">Kandy</option>
+              </select>
+            </label>
+
+            <label>
+              Destination
+              <select
+                value={destinationLocation}
+                onChange={(event) => setDestinationLocation(event.target.value)}
+              >
+                <option value="Colombo">Colombo</option>
+                <option value="Kandy">Kandy</option>
+              </select>
+            </label>
+          </div>
+        </section>
 
         <section className="map-card">
           <h2>Sri Lanka Monitoring Map</h2>
 
-          <div className="map-container">
-            <MapView />
-          </div>
+          <MapView
+            startLocation={startLocation}
+            destinationLocation={destinationLocation}
+          />
         </section>
 
         <section className="prediction-card">
