@@ -246,3 +246,24 @@
   color: #991b1b;
   border-radius: 8px;
 }
+
+.route-info {
+  margin-top: 20px;
+  padding: 20px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.route-info h3 {
+  color: #1e40af;
+  margin-bottom: 12px;
+}
+
+.route-info p {
+  color: #1e293b;
+  font-size: 15px;
+  font-weight: 500;
+  margin: 8px 0;
+}
