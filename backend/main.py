@@ -8,6 +8,7 @@ from fastapi import HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 import pandas as pd
 import logging
+import json
 
 # Configure application logging.
 logging.basicConfig(
@@ -47,6 +48,23 @@ app.add_middleware(
 
 # Define the location of the saved machine learning model.
 BASE_DIR = Path(__file__).resolve().parent.parent
+# Load station metadata from the configuration file.
+STATIONS_PATH = BASE_DIR / "config" / "stations.json"
+
+try:
+    with STATIONS_PATH.open("r", encoding="utf-8") as file:
+        stations_config = json.load(file)
+
+    stations = stations_config["stations"]
+
+    if not isinstance(stations, list):
+        raise ValueError("Station configuration must contain a list.")
+
+    logger.info("Station metadata loaded: %s stations", len(stations))
+
+except (FileNotFoundError, json.JSONDecodeError, KeyError, ValueError):
+    logger.exception("Failed to load station metadata.")
+    raise
 
 MODEL_PATH = BASE_DIR / "models" / "temporal_flood_model_dev.joblib"
 
@@ -122,7 +140,14 @@ def health_check():
         "project": "SafeRoute-SL"
     }
 
+# Return all available monitoring station metadata.
+@app.get("/stations")
+def get_stations():
 
+    return {
+        "total_stations": len(stations),
+        "stations": stations
+    }
 # ============================================================
 # Flood Prediction Endpoint
 # ============================================================
